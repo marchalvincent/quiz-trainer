@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Azure Quiz Trainer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <div class="aurora-blob aurora-1"></div>
+    <div class="aurora-blob aurora-2"></div>
+    <div class="aurora-blob aurora-3"></div>
+  </div>
+
+  <header class="app-header">
+    <div class="brand" id="brand" title="Back to certification selection">
+      <svg class="brand-logo" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M12 8v8M8.5 10l7 4M15.5 10l-7 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name" id="brand-label">AI-200 <em>Quiz Trainer</em></span>
+    </div>
+
+    <div class="header-stats" id="header-stats" hidden>
+      <span class="stat stat-correct" title="Correct answers">✓ <b id="stat-correct">0</b></span>
+      <span class="stat stat-wrong" title="Wrong answers">✗ <b id="stat-wrong">0</b></span>
+      <span class="stat stat-rate" title="Success rate on answered questions"><b id="stat-rate">–</b></span>
+      <span class="stat stat-progress" id="stat-progress">Question 1 / 0</span>
+    </div>
+
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle dark / light theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="progress-track" id="progress-track" hidden>
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+  <main class="stage" id="stage">
+
+    <!-- ============ CERTIFICATION SELECT SCREEN ============ -->
+    <section class="screen screen-certs" id="screen-certs">
+      <h1 class="start-title">Choose your <span class="grad-text">certification</span></h1>
+      <p class="start-sub">Pick a certification to train for. Each one has its own Azure topics and question bank.</p>
+      <div class="cert-grid" id="cert-grid"><!-- certification tiles injected --></div>
+    </section>
+
+    <!-- ============ START SCREEN ============ -->
+    <section class="screen screen-start" id="screen-start">
+      <button class="btn btn-ghost btn-back" id="btn-back-certs" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Certifications
+      </button>
+      <h1 class="start-title">Ready to train for <span class="grad-text" id="start-cert-label">AI-200</span>?</h1>
+      <p class="start-sub">Pick the Azure services and how many questions you want.<br>
+        Questions are drawn evenly from the modules you choose and shuffled every session — your progress is saved locally, so you can reload and resume.</p>
+
+      <div class="group-grid" id="group-grid"><!-- group chips injected --></div>
+
+      <div class="count-picker" id="count-picker">
+        <span class="count-label">How many questions this session?</span>
+        <div class="count-grid" id="count-grid"><!-- amount chips injected --></div>
+      </div>
+
+      <p class="start-total" id="start-total"></p>
+
+      <button class="btn btn-primary btn-start" id="btn-start">
+        Start session
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <p class="kbd-hint">Keyboard: <kbd>1</kbd>–<kbd>5</kbd> select · <kbd>Enter</kbd> submit &amp; next</p>
+    </section>
+
+    <!-- ============ QUIZ SCREEN ============ -->
+    <section class="screen screen-quiz" id="screen-quiz" hidden>
+      <article class="card" id="question-card">
+        <div class="card-badges">
+          <span class="badge" id="badge-source">Flashcard</span>
+          <span class="badge badge-module" id="badge-module">ACR · Unit 2</span>
+          <span class="badge badge-multi" id="badge-multi" hidden>Select <b id="multi-count">2</b> answers</span>
+        </div>
+
+        <h2 class="question-text" id="question-text"></h2>
+        <pre class="question-code" id="question-code" hidden><code id="question-code-inner"></code></pre>
+
+        <ul class="options" id="options"><!-- options injected --></ul>
+
+        <div class="card-footer">
+          <span class="multi-tracker" id="multi-tracker" hidden></span>
+          <div class="actions" id="actions">
+            <button class="btn btn-ghost" id="btn-submit-explain" disabled>Submit &amp; Explain</button>
+            <button class="btn btn-primary" id="btn-submit-next" disabled>Submit &amp; Next</button>
+            <button class="btn btn-primary btn-next" id="btn-next" hidden>
+              Next
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ END SCREEN ============ -->
+    <section class="screen screen-end" id="screen-end" hidden>
+      <div class="card card-end">
+        <h1 class="end-title" id="end-title">Session complete!</h1>
+        <div class="end-score">
+          <div class="end-ring" id="end-ring">
+            <svg viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="52"/>
+              <circle class="ring-val" id="ring-val" cx="60" cy="60" r="52"/>
+            </svg>
+            <span class="ring-label" id="ring-label">0%</span>
+          </div>
+          <div class="end-stats">
+            <p><span class="dot dot-green"></span><b id="end-correct">0</b> correct</p>
+            <p><span class="dot dot-red"></span><b id="end-wrong">0</b> wrong</p>
+            <p><span class="dot dot-neutral"></span><b id="end-total">0</b> questions</p>
+          </div>
+        </div>
+        <p class="end-message" id="end-message"></p>
+        <div class="actions actions-end">
+          <button class="btn btn-ghost" id="btn-change-modules">Change modules</button>
+          <button class="btn btn-ghost" id="btn-restart">
+            Restart
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6M4.5 10a8 8 0 0 1 14-3M19.5 14a8 8 0 0 1-14 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="btn btn-primary" id="btn-replay-errors" hidden>
+            Replay my errors (<b id="replay-count">0</b>)
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v4l3 2M21 12a9 9 0 1 1-3-6.7M21 3v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/data/data-acr.js"></script>
+  <script src="js/data/data-aas.js"></script>
+  <script src="js/data/data-aks.js"></script>
+  <script src="js/data/data-aks2.js"></script>
+  <script src="js/data/data-aks3.js"></script>
+  <script src="js/data/data-ca.js"></script>
+  <script src="js/data/data-ca2.js"></script>
+  <script src="js/data/data-ca3.js"></script>
+  <script src="js/data/data-cdbn1.js"></script>
+  <script src="js/data/data-cdbn2.js"></script>
+  <script src="js/data/data-cdbn3.js"></script>
+  <script src="js/data/data-pg1.js"></script>
+  <script src="js/data/data-pg2.js"></script>
+  <script src="js/data/data-pg3.js"></script>
+  <script src="js/data/data-gha1m1.js"></script>
+  <script src="js/data/data-gha1m2.js"></script>
+  <script src="js/data/data-gha1m3.js"></script>
+  <script src="js/data/data-gha1m4.js"></script>
+  <script src="js/data/data-gha2m1.js"></script>
+  <script src="js/data/data-gha2m2.js"></script>
+  <script src="js/data/data-gha2m3.js"></script>
+  <script src="js/data/data-gas1.js"></script>
+  <script src="js/data/data-gas2.js"></script>
+  <script src="js/data/data-gas3.js"></script>
+  <script src="js/data/data-gas4.js"></script>
+  <script src="js/data/data-gas5.js"></script>
+  <script src="js/data/data-gas6.js"></script>
+  <script src="js/data/data-gas7.js"></script>
+  <script src="js/data/data-gas8.js"></script>
+  <script src="js/data/data-gai1.js"></script>
+  <script src="js/data/data-gai2.js"></script>
+  <script src="js/data/data-gai3.js"></script>
+  <script src="js/data/data-gai4.js"></script>
+  <script src="js/data/data-gai5.js"></script>
+  <script src="js/data/data-gai6.js"></script>
+  <script src="js/data/data-agt1.js"></script>
+  <script src="js/data/data-agt2.js"></script>
+  <script src="js/data/data-agt3.js"></script>
+  <script src="js/data/data-agt4.js"></script>
+  <script src="js/data/data-agt5.js"></script>
+  <script src="js/data/data-agt6.js"></script>
+  <script src="js/data/data-agt7.js"></script>
+  <script src="js/data/data-agt8.js"></script>
+  <script src="js/data/data-agt9.js"></script>
+  <script src="js/data/data-agt10.js"></script>
+  <script src="js/data/data-nlp1.js"></script>
+  <script src="js/data/data-nlp2.js"></script>
+  <script src="js/data/data-nlp3.js"></script>
+  <script src="js/data/data-nlp4.js"></script>
+  <script src="js/data/data-nlp5.js"></script>
+  <script src="js/data/data-nlp6.js"></script>
+  <script src="js/data/data-nlp7.js"></script>
+  <script src="js/data/data-vis1.js"></script>
+  <script src="js/data/data-vis2.js"></script>
+  <script src="js/data/data-vis3.js"></script>
+  <script src="js/data/data-vis4.js"></script>
+  <script src="js/data/data-vis5.js"></script>
+  <script src="js/data/data-vis6.js"></script>
+  <script src="js/data/data-vis7.js"></script>
+  <script src="js/data/data-vis8.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
