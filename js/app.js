@@ -26,6 +26,7 @@
       label: "AI-200",
       title: "Containers, hosting & data on Azure",
       icon: "🤖",
+      updatedOn: "2026-07-06",
       groups: {
         aas:  { name: "App Service", icon: "🌐" },
         acr:  { name: "Container Registry", icon: "📦" },
@@ -34,19 +35,23 @@
         cdbn: { name: "Cosmos DB", icon: "🪐" },
         pg:   { name: "PostgreSQL", icon: "🐘" },
       },
-    },    "GH-200": {
+    },
+    "GH-200": {
       label: "GH-200",
       title: "GitHub Actions & administration",
       icon: "🐙",
+      updatedOn: "2026-07-10",
       groups: {
         ghact: { name: "Actions & Workflows", icon: "⚙️" },
         ghpkg: { name: "Packages & Custom Actions", icon: "🎁" },
         ghent: { name: "Enterprise Management", icon: "🏢" },
       },
-    },    "GH-500": {
+    },
+    "GH-500": {
       label: "GH-500",
       title: "GitHub Advanced Security",
       icon: "🛡️",
+      updatedOn: "2026-07-16",
       groups: {
         ghas:   { name: "GHAS Fundamentals", icon: "🧭" },
         ghsup:  { name: "Dependabot & Supply Chain", icon: "🔗" },
@@ -60,6 +65,7 @@
       label: "AI-103",
       title: "AI apps & agents on Microsoft Foundry",
       icon: "✨",
+      updatedOn: "2026-11-30",
       groups: {
         aigen:  { name: "Generative AI Apps", icon: "💬" },
         aiagt:  { name: "Agents & Tools", icon: "🛠️" },
@@ -67,6 +73,20 @@
         aiorch: { name: "Workflows & Multi-agent", icon: "🕸️" },
         ainlp:  { name: "Language & Speech", icon: "🗣️" },
         aivis:  { name: "Vision & Content Extraction", icon: "👁️" },
+      },
+    },
+    "AB-100": {
+      label: "AB-100",
+      title: "AI solutions for business productivity",
+      icon: "💼",
+      updatedOn: "2026-12-19",
+      groups: {
+        abfound: { name: "Foundations, Requirements & ROI", icon: "🧱" },
+        abstrat: { name: "AI Strategy", icon: "♟️" },
+        abagt:   { name: "Agent Design", icon: "🤝" },
+        abext:   { name: "Extensibility & Prebuilt Agents", icon: "🧩" },
+        abops:   { name: "Monitoring, Testing & ALM", icon: "📈" },
+        abgov:   { name: "Security & Governance", icon: "⚖️" },
       },
     },
   };
@@ -141,6 +161,7 @@
     screenEnd: $("screen-end"),
     brandLabel: $("brand-label"),
     startCertLabel: $("start-cert-label"),
+    startCertUpdated: $("start-cert-updated"),
     btnBackCerts: $("btn-back-certs"),
     certGrid: $("cert-grid"),
     groupGrid: $("group-grid"),
@@ -228,11 +249,20 @@
     return out;
   }
 
-  /** Reflect the active certification in the header brand and start title. */
+  const certDateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+
+  function certUpdatedMarkup(updatedOn) {
+    const date = certDateFormat.format(new Date(updatedOn));
+    return `Last updated <time datetime="${escapeHtml(updatedOn)}">${escapeHtml(date)}</time>`;
+  }
+
+  /** Reflect the active certification in the header brand and start screen. */
   function applyCertChrome() {
     const cert = CERTIFICATIONS[state.activeCert];
     if (el.brandLabel) el.brandLabel.innerHTML = escapeHtml(cert ? cert.label : "Azure") + " <em>Quiz Trainer</em>";
     if (cert && el.startCertLabel) el.startCertLabel.textContent = cert.label;
+    el.startCertUpdated.innerHTML = cert ? certUpdatedMarkup(cert.updatedOn) : "";
+    el.startCertUpdated.hidden = !cert;
   }
 
   function buildCertScreen() {
@@ -248,7 +278,8 @@
         `<span class="c-icon">${cert.icon}</span>` +
         `<span class="c-label">${escapeHtml(cert.label)}</span>` +
         `<span class="c-title">${escapeHtml(cert.title)}</span>` +
-        `<span class="c-meta">${counts[certKey]} question${counts[certKey] === 1 ? "" : "s"} · ${topics} topic${topics === 1 ? "" : "s"}</span>`;
+        `<span class="c-meta">${counts[certKey]} question${counts[certKey] === 1 ? "" : "s"} · ${topics} topic${topics === 1 ? "" : "s"}</span>` +
+        `<span class="cert-updated">${certUpdatedMarkup(cert.updatedOn)}</span>`;
       btn.addEventListener("click", () => selectCert(certKey));
       el.certGrid.appendChild(btn);
     }

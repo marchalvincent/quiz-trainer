@@ -280,6 +280,12 @@ html[data-theme="light"] .icon-sun { display: none; }
   color: var(--accent-text);
   font-variant-numeric: tabular-nums;
 }
+.cert-updated {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.start-cert-updated { margin-top: 6px; }
 
 /* ---- Back link (topic picker → certifications) ---- */
 .btn-back {
