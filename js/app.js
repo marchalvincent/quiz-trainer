@@ -131,6 +131,7 @@
     activeCert: null,        // selected certification key (null on the cert-select screen)
     activeGroups: new Set(), // groups within the active certification
     count: DEFAULT_COUNT, // chosen session size: a number or "all"
+    excludeAssessments: true, // skip `source: "quiz"` (Microsoft Learn module assessments)
     pool: [],
     index: 0,
     roundAnswered: 0,  // questions answered in the current round (for progress bar)
@@ -166,6 +167,7 @@
     certGrid: $("cert-grid"),
     groupGrid: $("group-grid"),
     countGrid: $("count-grid"),
+    excludeAssessments: $("exclude-assessments"),
     startTotal: $("start-total"),
     btnStart: $("btn-start"),
     card: $("question-card"),
@@ -239,9 +241,9 @@
     return cert ? cert.groups : GROUPS;
   }
 
-  /** Total questions available per certification. */
+  /** Questions available per certification, honoring the assessment filter. */
   function certCounts() {
-    const perGroup = groupCounts();
+    const perGroup = groupCounts(eligibleQuestions());
     const out = {};
     for (const [certKey, cert] of Object.entries(CERTIFICATIONS)) {
       out[certKey] = Object.keys(cert.groups).reduce((sum, g) => sum + (perGroup[g] || 0), 0);
@@ -307,15 +309,28 @@
   }
 
   /* ---------- start screen ---------- */
-  function groupCounts() {
+  function groupCounts(questions = DATA) {
     const counts = {};
     for (const key of Object.keys(GROUPS)) counts[key] = 0;
-    for (const q of DATA) if (counts[q.group] !== undefined) counts[q.group]++;
+    for (const q of questions) if (counts[q.group] !== undefined) counts[q.group]++;
     return counts;
   }
 
+  /** Questions eligible for a new session given the start-screen filters. */
+  function eligibleQuestions() {
+    return state.excludeAssessments ? DATA.filter((q) => q.source !== "quiz") : DATA;
+  }
+
+  function syncGroupCounts() {
+    const counts = groupCounts(eligibleQuestions());
+    for (const btn of el.groupGrid.children) {
+      btn.querySelector(".g-count").textContent = `${counts[btn.dataset.group]} questions`;
+    }
+  }
+
   function buildStartScreen() {
-    const counts = groupCounts();
+    const counts = groupCounts(eligibleQuestions());
+    el.excludeAssessments.checked = state.excludeAssessments;
     el.groupGrid.innerHTML = "";
     for (const [key, meta] of Object.entries(certGroups())) {
       const btn = document.createElement("button");
@@ -370,7 +385,7 @@
   }
 
   function selectedTotal() {
-    return DATA.filter((q) => state.activeGroups.has(q.group)).length;
+    return eligibleQuestions().filter((q) => state.activeGroups.has(q.group)).length;
   }
 
   /** number of questions the session will actually contain */
@@ -395,9 +410,10 @@
 
   /** Pick `limit` questions drawn as evenly as possible across the selected groups. */
   function buildBalancedPool(groupKeys, limit) {
+    const eligible = eligibleQuestions();
     const buckets = shuffle(
       groupKeys
-        .map((g) => shuffle(DATA.filter((q) => q.group === g)))
+        .map((g) => shuffle(eligible.filter((q) => q.group === g)))
         .filter((b) => b.length)
     );
     const picked = [];
@@ -739,6 +755,11 @@
   /* ---------- wire up ---------- */
   initTheme();
   el.btnStart.addEventListener("click", startSession);
+  el.excludeAssessments.addEventListener("change", () => {
+    state.excludeAssessments = el.excludeAssessments.checked;
+    syncGroupCounts();
+    updateStartTotal();
+  });
   el.btnSubmitNext.addEventListener("click", () => submit(false));
   el.btnSubmitExplain.addEventListener("click", () => submit(true));
   el.btnNext.addEventListener("click", next);
