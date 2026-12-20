@@ -65,7 +65,7 @@
       label: "AI-103",
       title: "AI apps & agents on Microsoft Foundry",
       icon: "✨",
-      updatedOn: "2026-11-30",
+      updatedOn: "2026-12-20",
       groups: {
         aigen:  { name: "Generative AI Apps", icon: "💬" },
         aiagt:  { name: "Agents & Tools", icon: "🛠️" },
